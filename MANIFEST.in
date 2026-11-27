@@ -1,0 +1,3 @@
+include debyescherrer.py pytest.ini
+recursive-include tests *.py *.md *.dat *.sh
+include lammpsfiles/vacanneal_slow_9_1800.relax

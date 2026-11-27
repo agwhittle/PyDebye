@@ -16,3 +16,6 @@ __pycache__/
 /include/
 /lib/python*/
 /pyvenv.cfg
+/build/
+/dist/
+/*.egg-info/

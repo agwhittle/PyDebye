@@ -3,7 +3,7 @@ import numpy as np
 from numba import jit, types
 from numba.extending import intrinsic
 
-from lib.distarray import DistributedTensor
+from .distarray import DistributedTensor
 
 import scipy.stats
 import scipy.fft
