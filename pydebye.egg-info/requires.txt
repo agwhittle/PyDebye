@@ -1,0 +1,13 @@
+numpy>=1.26
+scipy>=1.11
+numba>=0.61.2
+
+[fftw]
+mpi4py>=4.0
+mpi4py-fft>=2.0.6
+
+[mpi]
+mpi4py>=4.0
+
+[test]
+pytest>=8

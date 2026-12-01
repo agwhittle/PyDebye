@@ -56,7 +56,7 @@ def serial_env(tmp_path, cli_env):
 
         class UnavailableOptionalBackend(MetaPathFinder):
             def find_spec(self, fullname, path=None, target=None):
-                if fullname.split('.')[0] in {'mpi4py', 'mpi4py_fft'}:
+                if fullname.split('.')[0] in {'mpi4py', 'mpi4py_fft', 'cupy'}:
                     raise ModuleNotFoundError(
                         fullname + ' disabled by PyDebye serial tests', name=fullname
                     )

@@ -85,3 +85,47 @@ Currently only completely free boundaries or 3D periodic boundaries are supporte
 * **Max Boleininger**, [UKAEA](http://www.ccfe.ac.uk/), max.boleininger@ukaea.uk
 * **Andrew Warwick**, [UKAEA](http://www.ccfe.ac.uk/) , andrew.warwick@ukaea.uk
 
+
+## Optional NVIDIA GPU FFT backend
+
+Select the single-GPU, double-precision CuPy/cuFFT backend explicitly with
+`-m fft -fm CUPY`. CPU defaults are unchanged; `-fm SCIPY` needs no CuPy, CUDA,
+MPI or FFTW. GPU execution accepts only one MPI rank.
+
+Install NumPy, SciPy and Numba as usual, then install the CuPy wheel matching
+your NVIDIA driver and CUDA installation. For an existing CUDA 12 installation:
+
+```sh
+python -m pip install numpy scipy numba cupy-cuda12x
+CUDA_VISIBLE_DEVICES=0 python debyescherrer.py lammpsfiles/vacanneal_slow_9_1800.relax \
+    -ft data -m fft -fm CUPY -dx 1.0 -nr 3 -sx gpu-spectrum.dat
+```
+
+See the [official CuPy installation guide](https://docs.cupy.dev/en/stable/install.html)
+for supported drivers, CUDA versions and wheel choices. Install only one CuPy
+variant. CuPy is imported only when the GPU backend is selected. Missing CUDA,
+GPU allocation failures and multi-rank requests produce actionable errors.
+
+The backend reuses CPU geometry, Sobol sampling and the exact voxel deposition
+kernel (including periodic wrapping). Initial deposition runs on the host;
+the complex128 density then stays on the GPU through phase shifts, cuFFT,
+intensity calculation and shell accumulation. Only shell totals and requested
+sparse diffraction rows return to the host. Gaussian correction and output
+formats are shared with the CPU. Use the existing `-ediff`, `-ekmin`, `-ekmax`,
+`-ith` and `-dsp` options to request sparse diffraction output.
+
+Verification, including an optional end-to-end timing/memory report:
+
+```sh
+python tests/pyscripts/gpu_parity.py --cpu-only
+# On an NVIDIA CUDA host:
+python tests/pyscripts/gpu_parity.py
+python tests/pyscripts/gpu_parity.py --boundary-only
+python tests/pyscripts/gpu_parity.py --benchmark
+python -m pytest -m gpu -v -rs -s
+```
+
+GPU numerical parity and performance have **not yet been verified on NVIDIA
+hardware**. CPU checks pass on macOS arm64; no speed-up is claimed. See
+[GPU verification notes](tests/GPU_VERIFICATION.md) for tolerances, measured
+coverage, memory-report limitations and the remaining hardware checks.

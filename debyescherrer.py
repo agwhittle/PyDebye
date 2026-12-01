@@ -109,7 +109,7 @@ def main():
                         help="voxel spacing in Angstrom. Smaller spacings translate to a higher maximum frequency (default: %(default)s)")
 
     parser.add_argument("-fm", "--fftmode", nargs="?", default="FFTW", const="all", 
-                        choices=("FFTW", "SCIPY"), help="Which FFT library to use (default: %(default)s)")
+                        choices=("FFTW", "SCIPY", "CUPY"), help="Which FFT library to use (default: %(default)s)")
 
     parser.add_argument("-ns", "--nsobol", type=int, default=-1,
                         help="Number of extra Sobol-generated sampling points per reciprocal unitcell. (default: automatic to resolve size broadening)") 
@@ -165,8 +165,13 @@ def main():
             sfac = StructureFactor(filedat, dx=args.voxelspacing, fftmode=args.fftmode)
         except ImportError as exc:
             parser.error(str(exc))
-        sfac.SOAS_build_structurefactor_fftw(nsobol=args.nsobol, nres=args.nresolution, dexport=args.exportdiffraction, 
-                                             dkmin=args.exportkmin, dkmax=args.exportkmax, int_threshold=args.intthreshold, dsparsity=args.diffractionsparsity)
+        try:
+            sfac.SOAS_build_structurefactor_fftw(nsobol=args.nsobol, nres=args.nresolution, dexport=args.exportdiffraction,
+                                               dkmin=args.exportkmin, dkmax=args.exportkmax, int_threshold=args.intthreshold, dsparsity=args.diffractionsparsity)
+        except RuntimeError as exc:
+            if args.fftmode != "CUPY":
+                raise
+            parser.error(str(exc))
         spectrum = sfac.spectrum
 
     elif args.method == "real":

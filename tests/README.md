@@ -8,9 +8,9 @@ python -m pip install numpy scipy numba pytest
 python -m pytest -v -ra
 ```
 
-This runs four small tests and reports four optional integration cases as
-skipped. To select only the fast tests, use `python -m pytest -m "not integration"`.
-The fast subprocesses deliberately block imports of `mpi4py` and `mpi4py_fft`,
+This runs the small CPU tests and reports unavailable GPU tests and the four
+optional integration cases as skipped. To select only the fast tests, use `python -m pytest -m "not integration"`.
+The fast subprocesses deliberately block imports of `mpi4py`, `mpi4py_fft` and `cupy`,
 even if they are installed, to exercise the real serial fallback:
 
 - Two atoms separated by 1.235 Angstrom: exactly two self pairs and two ordered
@@ -89,3 +89,7 @@ weaken these regression checks; its historical experiments run only in memory.
 The prescribed FMA/add/sqrt/reciprocal-multiply order is now the compatibility
 contract for shell assignment in every backend. The separately tracked
 [final-bin export issue](OUTPUT_COMPATIBILITY.md) remains unchanged.
+
+See [GPU_VERIFICATION.md](GPU_VERIFICATION.md) for the optional CuPy parity
+cases, standalone CPU verification and GPU benchmarking commands. Use
+`python -m pytest -m "not integration and not gpu"` for CPU-only coverage.

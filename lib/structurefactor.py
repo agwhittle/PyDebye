@@ -152,6 +152,11 @@ class StructureFactor:
         else:
             mpiprint ("No subsampling enabled, using one k-point per reciprocal unit cell.\n")
 
+        if fftmode == "CUPY":
+            from .cupy_backend import build_gpu
+            return build_gpu(self, kres, fshifts, dexport, dkmin, dkmax,
+                             int_threshold, dsparsity, nprocs)
+
         # initialise distributed tensor on all cores in slab distribution: 
         # the first axis of the tensor is distributed over all MPI processes 
         if fftmode == "FFTW":
